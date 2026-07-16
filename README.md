@@ -2,9 +2,13 @@
 
 AI Engineering Assignment
 
+---
+
 ## Overview
 
-The CT200 QA System is a FastAPI-based backend that parses Markdown medical device documentation, stores it in SQLite, compares document versions, generates QA test cases using Google Gemini, and detects stale test cases when documentation changes.
+The **CT200 QA System** is a FastAPI-based backend application that automates software QA documentation for a medical device manual.
+
+The system parses Markdown documentation into a hierarchical structure, stores it in SQLite, compares multiple document versions, allows users to select relevant sections, generates structured QA test cases using **Google Gemini**, and detects stale test cases whenever the documentation changes.
 
 ---
 
@@ -17,8 +21,8 @@ The CT200 QA System is a FastAPI-based backend that parses Markdown medical devi
 - Generate AI-powered QA test cases using Google Gemini
 - Compare document versions
 - Detect stale generated test cases
-- REST APIs with Swagger UI
-- Unit Tests using Pytest
+- REST APIs with automatic Swagger documentation
+- Unit tests using Pytest
 
 ---
 
@@ -33,13 +37,17 @@ The CT200 QA System is a FastAPI-based backend that parses Markdown medical devi
 
 ---
 
-## Folder Structure
+## Project Structure
 
-```
+```text
 CT200-QA-System
 │
 ├── app
 │   ├── routers
+│   │   ├── document.py
+│   │   ├── selection.py
+│   │   └── generation.py
+│   │
 │   ├── database.py
 │   ├── models.py
 │   ├── schemas.py
@@ -63,23 +71,24 @@ CT200-QA-System
 
 ---
 
-## Installation
+# Installation
 
 Clone the repository
 
 ```bash
 git clone <repository-url>
+cd CT200-QA-System
 ```
 
-Create virtual environment
+Create a virtual environment
 
 ```bash
 python -m venv venv
 ```
 
-Activate
+Activate the environment
 
-Windows
+### Windows
 
 ```bash
 venv\Scripts\activate
@@ -93,9 +102,9 @@ pip install -r requirements.txt
 
 ---
 
-## Environment Variables
+# Environment Variables
 
-Create a `.env` file
+Create a `.env` file in the project root.
 
 ```env
 GEMINI_API_KEY=YOUR_API_KEY
@@ -103,13 +112,15 @@ GEMINI_API_KEY=YOUR_API_KEY
 
 ---
 
-## Run Server
+# Running the Application
+
+Start the FastAPI server
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-Open Swagger
+Open Swagger UI
 
 ```
 http://127.0.0.1:8000/docs
@@ -117,73 +128,126 @@ http://127.0.0.1:8000/docs
 
 ---
 
-## Run Tests
+# API Endpoints
 
-```bash
-pytest
-```
+## Documents
 
----
-
-## API Endpoints
-
-### Documents
-
-- POST `/documents/parse`
-- GET `/documents`
-- GET `/documents/nodes`
-- GET `/documents/node/{id}`
-- GET `/documents/search`
-
-### Selection
-
-- POST `/selection`
-- GET `/selection`
-- GET `/selection/{id}`
-
-### Generation
-
-- POST `/generation/{selection_id}`
-- GET `/generation`
-- GET `/generation/{generation_id}`
+| Method | Endpoint | Description |
+|---------|----------|-------------|
+| POST | `/documents/parse` | Parse Markdown document |
+| GET | `/documents` | List documents |
+| GET | `/documents/nodes` | List parsed nodes |
+| GET | `/documents/node/{id}` | Retrieve a node |
+| GET | `/documents/search` | Search document sections |
 
 ---
 
-## AI Workflow
+## Selection
 
-```
-Markdown
-      │
-      ▼
-Parser
-      │
-      ▼
-SQLite
-      │
-      ▼
+| Method | Endpoint | Description |
+|---------|----------|-------------|
+| POST | `/selection` | Create selection |
+| GET | `/selection` | List selections |
+| GET | `/selection/{id}` | Retrieve selection |
+
+---
+
+## Generation
+
+| Method | Endpoint | Description |
+|---------|----------|-------------|
+| POST | `/generation/{selection_id}` | Generate AI QA test cases |
+| GET | `/generation` | List generated outputs |
+| GET | `/generation/{generation_id}` | Retrieve generated output |
+
+---
+
+# AI Workflow
+
+```text
+Markdown Document
+        │
+        ▼
+Markdown Parser
+        │
+        ▼
+SQLite Database
+        │
+        ▼
+Document Search
+        │
+        ▼
 Selection
-      │
-      ▼
-Gemini
-      │
-      ▼
+        │
+        ▼
+Google Gemini
+        │
+        ▼
 Generated QA Test Cases
+        │
+        ▼
+Stored with Source Hash
+        │
+        ▼
+Version Comparison
+        │
+        ▼
+Staleness Detection
 ```
+
+Generated test cases are associated with the selected document version and the source content hash, allowing stale test cases to be identified whenever documentation changes.
 
 ---
 
-## Testing
+# Version Re-ingestion Workflow
 
-Run
+The system supports document evolution through the following workflow:
+
+1. Parse the initial version of the Markdown manual.
+2. Store all sections in SQLite.
+3. Parse the updated document version.
+4. Compare both versions using logical identifiers and SHA-256 hashes.
+5. Detect Added, Removed, and Modified sections.
+6. Identify stale AI-generated test cases.
+
+---
+
+# Running Tests
+
+Execute all unit tests
 
 ```bash
 pytest
 ```
 
-Expected
+Expected output
 
+```text
+========================
+4 passed
+========================
 ```
-2 passed
-```
+
+---
+
+# Current Limitations
+
+- SQLite is used instead of a dedicated NoSQL database for generated outputs.
+- Version matching relies on logical identifiers and content hashes.
+- Extremely malformed Markdown hierarchies are not explicitly handled.
+- Gemini responses are assumed to be valid JSON.
+
+---
+
+# Future Improvements
+
+- PostgreSQL support
+- MongoDB / NoSQL storage for generated outputs
+- JWT Authentication
+- Background task processing
+- Semantic version matching
+- PDF document support
+- Improved LLM output validation
+- Docker deployment
 
 ---
